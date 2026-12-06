@@ -236,9 +236,9 @@ struct ImageSlotCard: View {
     private var sourceMenu: some View {
         HStack(spacing: 6) {
             PhotosPicker(selection: $photosItem, matching: .images) {
-                Label("Photos", systemImage: "photo.on.rectangle")
-                    .labelStyle(.iconOnly)
+                Image(systemName: "photo.on.rectangle")
                     .font(.callout)
+                    .accessibilityLabel("Photos")
             }
             .adaptiveGlassButtonStyle()
             .controlSize(.small)
@@ -249,9 +249,9 @@ struct ImageSlotCard: View {
                 Button {
                     showCamera = true
                 } label: {
-                    Label("Camera", systemImage: "camera")
-                        .labelStyle(.iconOnly)
+                    Image(systemName: "camera")
                         .font(.callout)
+                        .accessibilityLabel("Camera")
                 }
                 .adaptiveGlassButtonStyle()
                 .controlSize(.small)

@@ -18,6 +18,7 @@
 		A10000030000000000000001 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* Models.swift */; };
 		A10000040000000000000001 /* GradioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* GradioClient.swift */; };
 		A10000050000000000000001 /* VideoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* VideoUtils.swift */; };
+		A10000990000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000990000000000000001 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -26,7 +27,7 @@
 		603F7BCE30C583A700DB3F9D /* StudioViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioViewModel.swift; sourceTree = "<group>"; };
 		603F7BD030C583BB00DB3F9D /* DesignComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignComponents.swift; sourceTree = "<group>"; };
 		603F7BD230C583BB00DB3F9D /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
-		603F7BD430C583E700DB3F9D /* SettingsView.swift */ = {isa = PBXFileReference; path = SettingsView.swift; sourceTree = "<group>"; };
+		603F7BD430C583E700DB3F9D /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A20000010000000000000001 /* WAMUVFXStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WAMUVFXStudioApp.swift; sourceTree = "<group>"; };
 		A20000020000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000030000000000000001 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
@@ -34,6 +35,8 @@
 		A20000050000000000000001 /* VideoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoUtils.swift; sourceTree = "<group>"; };
 		A20000060000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000070000000000000001 /* WAMUVFXStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WAMUVFXStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000980000000000000001 /* WAMUVFXStudio.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WAMUVFXStudio.entitlements; sourceTree = "<group>"; };
+		A20000990000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +55,8 @@
 			children = (
 				A40000020000000000000001 /* Sources */,
 				A20000060000000000000001 /* Info.plist */,
+				A20000980000000000000001 /* WAMUVFXStudio.entitlements */,
+				A20000990000000000000001 /* Assets.xcassets */,
 				A40000030000000000000001 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -99,6 +104,7 @@
 			buildPhases = (
 				A70000010000000000000001 /* Sources */,
 				A30000010000000000000001 /* Frameworks */,
+				A70000990000000000000001 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -136,6 +142,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A70000990000000000000001 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000990000000000000001 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		A70000010000000000000001 /* Sources */ = {
@@ -188,9 +205,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = WAMUVFXStudio.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PH97BK4NY2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "WAMU VFX Studio";
@@ -212,7 +232,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.flygaca.wamu-vfx-studio";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -222,9 +242,12 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = WAMUVFXStudio.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = PH97BK4NY2;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "WAMU VFX Studio";
@@ -246,7 +269,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = "com.flygaca.wamu-vfx-studio";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = auto;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SUPPORTED_PLATFORMS = "iphonesimulator iphoneos";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: Build macOS (Xcode + SwiftPM)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode & Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Build macOS App (Xcode Release)
+        run: |
+          xcodebuild \
+            -project WAMUVFXStudio.xcodeproj \
+            -scheme WAMUVFXStudio \
+            -configuration Release \
+            -destination "platform=macOS" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Verify SwiftPM build (Release)
+        run: swift build -c release
+
+      - name: Package macOS app artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          APP_PATH="DerivedData/Build/Products/Release/WAMUVFXStudio.app"
+          codesign --force --deep --sign - "$APP_PATH"
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" WAMUVFXStudio-macOS.zip
+
+      - name: Upload macOS build artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WAMUVFXStudio-macOS
+          path: WAMUVFXStudio-macOS.zip
+          retention-days: 14
+
+  build-ios:
+    name: Build iOS Simulator (Xcode)
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build iOS Simulator (Xcode Debug)
+        run: |
+          xcodebuild \
+            -project WAMUVFXStudio.xcodeproj \
+            -scheme WAMUVFXStudio \
+            -configuration Debug \
+            -destination "generic/platform=iOS Simulator" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build

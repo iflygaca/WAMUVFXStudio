@@ -13,8 +13,13 @@ Native macOS SwiftUI app for generating 4-step Image-to-Video visual effects pow
 
 ## Open & Build
 
-- **Xcode**: Open `WAMUVFXStudio.xcodeproj` or `Package.swift` and press **Run (`⌘R`)**.
+- **Xcode**: Open `WAMUVFXStudio.xcodeproj` (shared `WAMUVFXStudio` scheme) or `Package.swift` and press **Run (`⌘R`)**.
 - **Command Line (SwiftPM)**:
   ```bash
   swift build -c release
   ```
+
+## Automated CI & Releases
+
+- **CI (`.github/workflows/ci.yml`)**: Builds macOS (Xcode Release + SwiftPM) and iOS Simulator on every push and PR, uploading a signed `WAMUVFXStudio-macOS.zip` artifact on `main`.
+- **Releases (`.github/workflows/release.yml`)**: Push a version tag (`git tag v1.0.0 && git push origin v1.0.0`) or trigger manually from GitHub Actions to publish a GitHub Release with `WAMUVFXStudio-<tag>-macOS.dmg`, `.zip`, and `SHA256SUMS.txt`.

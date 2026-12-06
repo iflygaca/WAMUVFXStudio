@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release-macos:
+    name: Build & Publish macOS Release
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Determine release tag
+        id: version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Build WAMUVFXStudio.app (Release)
+        run: |
+          xcodebuild \
+            -project WAMUVFXStudio.xcodeproj \
+            -scheme WAMUVFXStudio \
+            -configuration Release \
+            -destination "platform=macOS" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Sign & Package ZIP + DMG
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          APP_PATH="DerivedData/Build/Products/Release/WAMUVFXStudio.app"
+          codesign --force --deep --sign - "$APP_PATH"
+
+          mkdir -p dist dmg_stage
+          ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "dist/WAMUVFXStudio-${TAG}-macOS.zip"
+
+          cp -R "$APP_PATH" dmg_stage/
+          ln -s /Applications dmg_stage/Applications
+          hdiutil create \
+            -volname "WAMU VFX Studio" \
+            -srcfolder dmg_stage \
+            -ov \
+            -format UDZO \
+            "dist/WAMUVFXStudio-${TAG}-macOS.dmg"
+
+          (cd dist && shasum -a 256 *.zip *.dmg > SHA256SUMS.txt)
+          ls -lh dist/
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.version.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* \
+              --title "WAMU VFX Studio ${TAG}" \
+              --generate-notes
+          fi

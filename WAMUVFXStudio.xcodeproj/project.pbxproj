@@ -1,0 +1,279 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		603F7BCB30C5833800DB3F9D /* PlatformImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603F7BCA30C5833800DB3F9D /* PlatformImage.swift */; };
+		603F7BCD30C5835E00DB3F9D /* PersistenceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603F7BCC30C5835E00DB3F9D /* PersistenceStore.swift */; };
+		603F7BCF30C583A700DB3F9D /* StudioViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603F7BCE30C583A700DB3F9D /* StudioViewModel.swift */; };
+		603F7BD130C583BB00DB3F9D /* DesignComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603F7BD030C583BB00DB3F9D /* DesignComponents.swift */; };
+		603F7BD330C583BB00DB3F9D /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603F7BD230C583BB00DB3F9D /* LibraryView.swift */; };
+		603F7BD530C583E700DB3F9D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 603F7BD430C583E700DB3F9D /* SettingsView.swift */; };
+		A10000010000000000000001 /* WAMUVFXStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* WAMUVFXStudioApp.swift */; };
+		A10000020000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* ContentView.swift */; };
+		A10000030000000000000001 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* Models.swift */; };
+		A10000040000000000000001 /* GradioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* GradioClient.swift */; };
+		A10000050000000000000001 /* VideoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* VideoUtils.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		603F7BCA30C5833800DB3F9D /* PlatformImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlatformImage.swift; sourceTree = "<group>"; };
+		603F7BCC30C5835E00DB3F9D /* PersistenceStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersistenceStore.swift; sourceTree = "<group>"; };
+		603F7BCE30C583A700DB3F9D /* StudioViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioViewModel.swift; sourceTree = "<group>"; };
+		603F7BD030C583BB00DB3F9D /* DesignComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignComponents.swift; sourceTree = "<group>"; };
+		603F7BD230C583BB00DB3F9D /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
+		603F7BD430C583E700DB3F9D /* SettingsView.swift */ = {isa = PBXFileReference; path = SettingsView.swift; sourceTree = "<group>"; };
+		A20000010000000000000001 /* WAMUVFXStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WAMUVFXStudioApp.swift; sourceTree = "<group>"; };
+		A20000020000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A20000030000000000000001 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		A20000040000000000000001 /* GradioClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradioClient.swift; sourceTree = "<group>"; };
+		A20000050000000000000001 /* VideoUtils.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoUtils.swift; sourceTree = "<group>"; };
+		A20000060000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000070000000000000001 /* WAMUVFXStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WAMUVFXStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				A40000020000000000000001 /* Sources */,
+				A20000060000000000000001 /* Info.plist */,
+				A40000030000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A40000020000000000000001 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				A40000040000000000000001 /* WAMUVFXStudio */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		A40000030000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A20000070000000000000001 /* WAMUVFXStudio.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A40000040000000000000001 /* WAMUVFXStudio */ = {
+			isa = PBXGroup;
+			children = (
+				A20000010000000000000001 /* WAMUVFXStudioApp.swift */,
+				A20000020000000000000001 /* ContentView.swift */,
+				A20000030000000000000001 /* Models.swift */,
+				A20000040000000000000001 /* GradioClient.swift */,
+				A20000050000000000000001 /* VideoUtils.swift */,
+				603F7BCA30C5833800DB3F9D /* PlatformImage.swift */,
+				603F7BCC30C5835E00DB3F9D /* PersistenceStore.swift */,
+				603F7BCE30C583A700DB3F9D /* StudioViewModel.swift */,
+				603F7BD030C583BB00DB3F9D /* DesignComponents.swift */,
+				603F7BD230C583BB00DB3F9D /* LibraryView.swift */,
+				603F7BD430C583E700DB3F9D /* SettingsView.swift */,
+			);
+			path = WAMUVFXStudio;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000010000000000000001 /* WAMUVFXStudio */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A60000020000000000000001 /* Build configuration list for PBXNativeTarget "WAMUVFXStudio" */;
+			buildPhases = (
+				A70000010000000000000001 /* Sources */,
+				A30000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WAMUVFXStudio;
+			productName = WAMUVFXStudio;
+			productReference = A20000070000000000000001 /* WAMUVFXStudio.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A80000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = A60000010000000000000001 /* Build configuration list for PBXProject "WAMUVFXStudio" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A40000010000000000000001;
+			productRefGroup = A40000030000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A50000010000000000000001 /* WAMUVFXStudio */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A70000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				603F7BCB30C5833800DB3F9D /* PlatformImage.swift in Sources */,
+				603F7BD130C583BB00DB3F9D /* DesignComponents.swift in Sources */,
+				A10000010000000000000001 /* WAMUVFXStudioApp.swift in Sources */,
+				A10000020000000000000001 /* ContentView.swift in Sources */,
+				603F7BCD30C5835E00DB3F9D /* PersistenceStore.swift in Sources */,
+				603F7BCF30C583A700DB3F9D /* StudioViewModel.swift in Sources */,
+				A10000030000000000000001 /* Models.swift in Sources */,
+				A10000040000000000000001 /* GradioClient.swift in Sources */,
+				603F7BD330C583BB00DB3F9D /* LibraryView.swift in Sources */,
+				A10000050000000000000001 /* VideoUtils.swift in Sources */,
+				603F7BD530C583E700DB3F9D /* SettingsView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A90000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A90000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A90000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "WAMU VFX Studio";
+				INFOPLIST_KEY_NSCameraUsageDescription = "WAMU VFX Studio uses your camera to capture photos to animate with AI visual effects.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "WAMU VFX Studio saves generated VFX videos to your Photos library.";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.flygaca.wamu-vfx-studio";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A90000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALLOW_TARGET_PLATFORM_SPECIALIZATION = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "WAMU VFX Studio";
+				INFOPLIST_KEY_NSCameraUsageDescription = "WAMU VFX Studio uses your camera to capture photos to animate with AI visual effects.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "WAMU VFX Studio saves generated VFX videos to your Photos library.";
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.flygaca.wamu-vfx-studio";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = auto;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A60000010000000000000001 /* Build configuration list for PBXProject "WAMUVFXStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90000010000000000000001 /* Debug */,
+				A90000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A60000020000000000000001 /* Build configuration list for PBXNativeTarget "WAMUVFXStudio" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A90000030000000000000001 /* Debug */,
+				A90000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = A80000010000000000000001 /* Project object */;
+}

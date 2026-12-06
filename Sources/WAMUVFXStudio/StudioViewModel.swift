@@ -55,7 +55,12 @@ final class StudioViewModel {
     var selectionTrigger = 0
 
     let libraryStore = LibraryStore()
-    private let client = GradioSpaceClient()
+    private let gradioClient = GradioSpaceClient()
+    private let serverClient = WanServerClient()
+
+    private func backend(for config: GenerationConfig) -> any VideoBackend {
+        config.backend == .hfSpace ? gradioClient : serverClient
+    }
 
     private var activeGenerationTask: Task<Void, Never>?
     private var timerTask: Task<Void, Never>?
@@ -193,6 +198,11 @@ final class StudioViewModel {
         var fresh = GenerationConfig()
         fresh.spaceURL = savedURL
         fresh.hfToken = savedToken
+        fresh.backend = config.backend
+        fresh.serverURL = config.serverURL
+        fresh.serverToken = config.serverToken
+        fresh.loraRepo = config.loraRepo
+        fresh.loraFile = config.loraFile
         fresh.prompt = savedPrompt
         config = fresh
         selectionTrigger += 1
@@ -212,6 +222,26 @@ final class StudioViewModel {
 
         let preparedLast = lastImage.flatMap { VideoUtils.prepareUploadImage(from: $0, baseName: "last_frame") }
         let currentConfig = config
+        let activeBackend = backend(for: currentConfig)
+        let pixels = inputImage.pixelSize
+        let upload = UploadImage(
+            data: preparedInput.data,
+            filename: preparedInput.filename,
+            mimeType: preparedInput.mimeType,
+            pixelWidth: Int(pixels.width.rounded()),
+            pixelHeight: Int(pixels.height.rounded())
+        )
+        let lastUpload = preparedLast.flatMap { prepared in
+            lastImage.map { image in
+                UploadImage(
+                    data: prepared.data,
+                    filename: prepared.filename,
+                    mimeType: prepared.mimeType,
+                    pixelWidth: Int(image.pixelSize.width.rounded()),
+                    pixelHeight: Int(image.pixelSize.height.rounded())
+                )
+            }
+        }
 
         isGenerating = true
         generationStage = .uploading
@@ -233,13 +263,9 @@ final class StudioViewModel {
             }
 
             do {
-                let result = try await self.client.generateVideo(
-                    inputImageData: preparedInput.data,
-                    inputImageFilename: preparedInput.filename,
-                    inputImageMimeType: preparedInput.mimeType,
-                    lastImageData: preparedLast?.data,
-                    lastImageFilename: preparedLast?.filename ?? "last_frame.png",
-                    lastImageMimeType: preparedLast?.mimeType ?? "image/png",
+                let result = try await activeBackend.generate(
+                    input: upload,
+                    last: lastUpload,
                     config: currentConfig
                 ) { [weak self] update in
                     Task { @MainActor [weak self] in
@@ -250,7 +276,7 @@ final class StudioViewModel {
 
                 let saved = try await self.libraryStore.saveNewClip(
                     temporaryVideoURL: result.localVideoURL,
-                    config: currentConfig,
+                    config: currentConfig.recordedForHistory,
                     seedUsed: result.seedUsed
                 )
 
@@ -540,12 +566,12 @@ final class StudioViewModel {
 
     func checkSpaceConnection() async {
         spaceHealth = .checking
-        let result = await client.checkSpaceHealth(spaceURL: config.spaceURL, token: config.hfToken)
+        let result = await backend(for: config).checkHealth(config: config)
         spaceHealth = result
     }
 
     var spaceBrowserURL: URL? {
-        GradioSpaceClient.browserURL(from: config.spaceURL)
+        backend(for: config).browserURL(config: config)
     }
 
     // MARK: - Timers & Toasts

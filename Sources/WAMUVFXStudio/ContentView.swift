@@ -261,7 +261,7 @@ struct ContentView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("WAMU VisualEffects")
                             .font(.title2.bold())
-                        Text("WAN 2.2 I2V Lightning • ZeroGPU 4-Step Studio")
+                        Text(vm.config.backend == .hfSpace ? "WAN 2.2 I2V Lightning • ZeroGPU 4-Step Studio" : "WAN 2.2 5B • your own server")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -303,7 +303,7 @@ struct ContentView: View {
                     Button {
                         openURL(url)
                     } label: {
-                        Label("Open Space", systemImage: "safari")
+                        Label(vm.config.backend == .hfSpace ? "Open Space" : "Open Server UI", systemImage: "safari")
                     }
                 }
             }
@@ -448,6 +448,11 @@ struct ContentView: View {
                     .lineLimit(2...3)
             }
 
+            if vm.config.backend == .wanServer {
+                Text("Steps, guidance and LoRA for your own server are in Settings.")
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            } else {
             Stepper("Inference Steps: \(vm.config.steps)", value: $vm.config.steps, in: 1...10)
             Stepper("Video Quality: \(vm.config.quality)", value: $vm.config.quality, in: 1...10)
 
@@ -496,6 +501,7 @@ struct ContentView: View {
                         .foregroundStyle(.secondary)
                 }
                 Slider(value: $vm.config.flowShift, in: 0.5...15.0, step: 0.1)
+            }
             }
 
             HStack {

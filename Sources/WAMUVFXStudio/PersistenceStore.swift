@@ -4,13 +4,19 @@ import Security
 enum KeychainHelper {
     private static let service = "com.flygaca.wamu-vfx-studio"
     private static let hfTokenAccount = "huggingface-api-token"
+    private static let serverTokenAccount = "wan-server-token"
 
-    static func saveHFToken(_ token: String) {
+    static func saveHFToken(_ token: String) { save(token, account: hfTokenAccount) }
+    static func loadHFToken() -> String { load(account: hfTokenAccount) }
+    static func saveServerToken(_ token: String) { save(token, account: serverTokenAccount) }
+    static func loadServerToken() -> String { load(account: serverTokenAccount) }
+
+    private static func save(_ token: String, account: String) {
         let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
         let baseQuery: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: hfTokenAccount,
+            kSecAttrAccount as String: account,
         ]
 
         SecItemDelete(baseQuery as CFDictionary)
@@ -22,11 +28,11 @@ enum KeychainHelper {
         SecItemAdd(addQuery as CFDictionary, nil)
     }
 
-    static func loadHFToken() -> String {
+    private static func load(account: String) -> String {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
-            kSecAttrAccount as String: hfTokenAccount,
+            kSecAttrAccount as String: account,
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
@@ -56,13 +62,16 @@ enum SettingsStore {
             config = GenerationConfig()
         }
         config.hfToken = KeychainHelper.loadHFToken()
+        config.serverToken = KeychainHelper.loadServerToken()
         return config
     }
 
     static func saveConfig(_ config: GenerationConfig) {
         KeychainHelper.saveHFToken(config.hfToken)
+        KeychainHelper.saveServerToken(config.serverToken)
         var sanitized = config
         sanitized.hfToken = ""
+        sanitized.serverToken = ""
         if let encoded = try? JSONEncoder().encode(sanitized) {
             UserDefaults.standard.set(encoded, forKey: configKey)
         }

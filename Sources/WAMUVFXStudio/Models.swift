@@ -218,6 +218,20 @@ enum WanScheduler: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
+enum VideoBackendKind: String, CaseIterable, Identifiable, Codable, Sendable {
+    case hfSpace
+    case wanServer
+
+    var id: String { rawValue }
+
+    var displayName: String {
+        switch self {
+        case .hfSpace: return "Hugging Face Space"
+        case .wanServer: return "My own server"
+        }
+    }
+}
+
 struct GenerationConfig: Codable, Equatable, Sendable {
     static let defaultSpaceURL = "https://huggingface.co/spaces/flygaca/wamu-wan22-i2v-lightning"
     static let defaultPrompt = "cinematic camera movement, dramatic volumetric lighting, glowing particles drifting through the air, smooth high-resolution visual effects animation"
@@ -236,6 +250,63 @@ struct GenerationConfig: Codable, Equatable, Sendable {
     var quality: Int = 6
     var seed: Int = 42
     var randomizeSeed: Bool = true
+
+    // Own-server backend (wan22/backend). Steps/guidance are separate from the Lightning ones above
+    // because the 5B model wants ~30 steps where the Lightning Space wants 4.
+    var backend: VideoBackendKind = .hfSpace
+    var serverURL: String = ""
+    var serverToken: String = ""
+    var loraRepo: String = ""
+    var loraFile: String = ""
+    var loraStrength: Double = 1.0
+    var serverSteps: Int = 30
+    var serverGuidance: Double = 5.0
+
+    enum CodingKeys: String, CodingKey {
+        case spaceURL, hfToken, prompt, negativePrompt, durationSeconds, steps
+        case guidanceScale, guidanceScale2, scheduler, flowShift, quality, seed, randomizeSeed
+        case backend, serverURL, serverToken, loraRepo, loraFile, loraStrength, serverSteps, serverGuidance
+    }
+
+    /// The numbers the app records in the library for a clip, as the chosen backend actually used them.
+    var recordedForHistory: GenerationConfig {
+        guard backend == .wanServer else { return self }
+        var copy = self
+        copy.steps = serverSteps
+        copy.guidanceScale = serverGuidance
+        return copy
+    }
+}
+
+// Decoding tolerates missing keys so configs saved by older versions still load.
+extension GenerationConfig {
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let d = GenerationConfig.defaults
+        spaceURL = try c.decodeIfPresent(String.self, forKey: .spaceURL) ?? d.spaceURL
+        hfToken = try c.decodeIfPresent(String.self, forKey: .hfToken) ?? d.hfToken
+        prompt = try c.decodeIfPresent(String.self, forKey: .prompt) ?? d.prompt
+        negativePrompt = try c.decodeIfPresent(String.self, forKey: .negativePrompt) ?? d.negativePrompt
+        durationSeconds = try c.decodeIfPresent(Double.self, forKey: .durationSeconds) ?? d.durationSeconds
+        steps = try c.decodeIfPresent(Int.self, forKey: .steps) ?? d.steps
+        guidanceScale = try c.decodeIfPresent(Double.self, forKey: .guidanceScale) ?? d.guidanceScale
+        guidanceScale2 = try c.decodeIfPresent(Double.self, forKey: .guidanceScale2) ?? d.guidanceScale2
+        scheduler = try c.decodeIfPresent(WanScheduler.self, forKey: .scheduler) ?? d.scheduler
+        flowShift = try c.decodeIfPresent(Double.self, forKey: .flowShift) ?? d.flowShift
+        quality = try c.decodeIfPresent(Int.self, forKey: .quality) ?? d.quality
+        seed = try c.decodeIfPresent(Int.self, forKey: .seed) ?? d.seed
+        randomizeSeed = try c.decodeIfPresent(Bool.self, forKey: .randomizeSeed) ?? d.randomizeSeed
+        backend = try c.decodeIfPresent(VideoBackendKind.self, forKey: .backend) ?? d.backend
+        serverURL = try c.decodeIfPresent(String.self, forKey: .serverURL) ?? d.serverURL
+        serverToken = try c.decodeIfPresent(String.self, forKey: .serverToken) ?? d.serverToken
+        loraRepo = try c.decodeIfPresent(String.self, forKey: .loraRepo) ?? d.loraRepo
+        loraFile = try c.decodeIfPresent(String.self, forKey: .loraFile) ?? d.loraFile
+        loraStrength = try c.decodeIfPresent(Double.self, forKey: .loraStrength) ?? d.loraStrength
+        serverSteps = try c.decodeIfPresent(Int.self, forKey: .serverSteps) ?? d.serverSteps
+        serverGuidance = try c.decodeIfPresent(Double.self, forKey: .serverGuidance) ?? d.serverGuidance
+    }
+
+    private static let defaults = GenerationConfig()
 }
 
 enum GenerationStage: Int, CaseIterable, Sendable {
@@ -250,7 +321,7 @@ enum GenerationStage: Int, CaseIterable, Sendable {
         case .idle: return "Ready"
         case .uploading: return "Upload"
         case .queueing: return "Queue"
-        case .generating: return "ZeroGPU"
+        case .generating: return "GPU"
         case .downloading: return "Download"
         }
     }
@@ -305,7 +376,7 @@ enum SpaceHealthStatus: Equatable, Sendable {
         switch self {
         case .unknown: return "Not Checked"
         case .checking: return "Checking…"
-        case .online: return "Space Online"
+        case .online: return "Online"
         case .sleeping: return "Waking Up"
         case .error: return "Unreachable"
         }

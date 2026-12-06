@@ -19,6 +19,8 @@
 		A10000040000000000000001 /* GradioClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* GradioClient.swift */; };
 		A10000050000000000000001 /* VideoUtils.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* VideoUtils.swift */; };
 		A10000990000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000990000000000000001 /* Assets.xcassets */; };
+		B10000010000000000000001 /* VideoBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* VideoBackend.swift */; };
+		B10000020000000000000001 /* WanServerClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000020000000000000001 /* WanServerClient.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +39,8 @@
 		A20000070000000000000001 /* WAMUVFXStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WAMUVFXStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000980000000000000001 /* WAMUVFXStudio.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WAMUVFXStudio.entitlements; sourceTree = "<group>"; };
 		A20000990000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Resources/Assets.xcassets; sourceTree = "<group>"; };
+		B20000010000000000000001 /* VideoBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoBackend.swift; sourceTree = "<group>"; };
+		B20000020000000000000001 /* WanServerClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WanServerClient.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,6 +89,8 @@
 				A20000030000000000000001 /* Models.swift */,
 				A20000040000000000000001 /* GradioClient.swift */,
 				A20000050000000000000001 /* VideoUtils.swift */,
+				B20000020000000000000001 /* WanServerClient.swift */,
+				B20000010000000000000001 /* VideoBackend.swift */,
 				603F7BCA30C5833800DB3F9D /* PlatformImage.swift */,
 				603F7BCC30C5835E00DB3F9D /* PersistenceStore.swift */,
 				603F7BCE30C583A700DB3F9D /* StudioViewModel.swift */,
@@ -169,6 +175,8 @@
 				A10000040000000000000001 /* GradioClient.swift in Sources */,
 				603F7BD330C583BB00DB3F9D /* LibraryView.swift in Sources */,
 				A10000050000000000000001 /* VideoUtils.swift in Sources */,
+				B10000020000000000000001 /* WanServerClient.swift in Sources */,
+				B10000010000000000000001 /* VideoBackend.swift in Sources */,
 				603F7BD530C583E700DB3F9D /* SettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -37,11 +37,6 @@ enum GradioClientError: LocalizedError {
     }
 }
 
-struct GenerationProgressUpdate: Sendable {
-    let stage: GenerationStage
-    let message: String
-}
-
 actor GradioSpaceClient {
     private let session: URLSession
     private let healthSession: URLSession
@@ -421,5 +416,33 @@ actor GradioSpaceClient {
         }
         try FileManager.default.moveItem(at: tempURL, to: destination)
         return destination
+    }
+}
+
+extension GradioSpaceClient: VideoBackend {
+    func generate(
+        input: UploadImage,
+        last: UploadImage?,
+        config: GenerationConfig,
+        onUpdate: @escaping @Sendable (GenerationProgressUpdate) -> Void
+    ) async throws -> GenerationResult {
+        try await generateVideo(
+            inputImageData: input.data,
+            inputImageFilename: input.filename,
+            inputImageMimeType: input.mimeType,
+            lastImageData: last?.data,
+            lastImageFilename: last?.filename ?? "last_frame.png",
+            lastImageMimeType: last?.mimeType ?? "image/png",
+            config: config,
+            onUpdate: onUpdate
+        )
+    }
+
+    func checkHealth(config: GenerationConfig) async -> SpaceHealthStatus {
+        await checkSpaceHealth(spaceURL: config.spaceURL, token: config.hfToken)
+    }
+
+    nonisolated func browserURL(config: GenerationConfig) -> URL? {
+        Self.browserURL(from: config.spaceURL)
     }
 }

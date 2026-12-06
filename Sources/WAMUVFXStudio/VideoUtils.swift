@@ -76,4 +76,92 @@ enum VideoUtils {
         let seconds = CMTimeGetSeconds(duration)
         return seconds.isFinite && seconds > 0 ? seconds : nil
     }
+
+    enum StitchError: LocalizedError {
+        case insufficientClips
+        case missingVideoTrack(String)
+        case exportSessionUnavailable
+        case exportFailed(String)
+
+        var errorDescription: String? {
+            switch self {
+            case .insufficientClips:
+                return "Select at least 2 clips to stitch."
+            case .missingVideoTrack(let name):
+                return "No video track found in \(name)."
+            case .exportSessionUnavailable:
+                return "Could not create AVAssetExportSession."
+            case .exportFailed(let reason):
+                return "Video stitching failed: \(reason)"
+            }
+        }
+    }
+
+    /// Concatenates multiple MP4 clips sequentially into a single MP4 file using AVMutableComposition.
+    static func stitchVideos(urls: [URL]) async throws -> URL {
+        guard urls.count >= 2 else {
+            throw StitchError.insufficientClips
+        }
+
+        let composition = AVMutableComposition()
+        guard let compositionVideoTrack = composition.addMutableTrack(
+            withMediaType: .video,
+            preferredTrackID: kCMPersistentTrackID_Invalid
+        ) else {
+            throw StitchError.exportSessionUnavailable
+        }
+
+        var cursor = CMTime.zero
+        var appliedTransform = false
+
+        for url in urls {
+            let asset = AVURLAsset(url: url)
+            let videoTracks = try await asset.loadTracks(withMediaType: .video)
+            guard let sourceTrack = videoTracks.first else {
+                throw StitchError.missingVideoTrack(url.lastPathComponent)
+            }
+
+            let duration = try await asset.load(.duration)
+            guard duration.isValid, CMTimeGetSeconds(duration) > 0 else { continue }
+
+            let timeRange = CMTimeRange(start: .zero, duration: duration)
+            try compositionVideoTrack.insertTimeRange(timeRange, of: sourceTrack, at: cursor)
+
+            if !appliedTransform {
+                let transform = try await sourceTrack.load(.preferredTransform)
+                compositionVideoTrack.preferredTransform = transform
+                appliedTransform = true
+            }
+
+            cursor = CMTimeAdd(cursor, duration)
+        }
+
+        let outputURL = FileManager.default.temporaryDirectory
+            .appendingPathComponent("wamu_stitched_\(UUID().uuidString).mp4")
+        if FileManager.default.fileExists(atPath: outputURL.path) {
+            try FileManager.default.removeItem(at: outputURL)
+        }
+
+        guard let exportSession = AVAssetExportSession(
+            asset: composition,
+            presetName: AVAssetExportPresetHighestQuality
+        ) else {
+            throw StitchError.exportSessionUnavailable
+        }
+        exportSession.shouldOptimizeForNetworkUse = true
+
+        if #available(macOS 15.0, iOS 18.0, *) {
+            try await exportSession.export(to: outputURL, as: .mp4)
+        } else {
+            exportSession.outputURL = outputURL
+            exportSession.outputFileType = .mp4
+            await exportSession.export()
+            if exportSession.status != .completed {
+                let message = exportSession.error?.localizedDescription ?? "Unknown export error"
+                throw StitchError.exportFailed(message)
+            }
+        }
+
+        return outputURL
+    }
 }

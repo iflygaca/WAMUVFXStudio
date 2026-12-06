@@ -41,11 +41,44 @@ struct HistoryFilmstripView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack {
+            HStack(spacing: 8) {
                 Label("Recent Renders (\(vm.history.count))", systemImage: "film.stack")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
+                if vm.history.count >= 2 {
+                    if vm.isStitchMode {
+                        Button("Cancel") {
+                            vm.cancelStitchMode()
+                        }
+                        .font(.caption)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(.secondary)
+
+                        Button {
+                            vm.stitchSelectedClips()
+                        } label: {
+                            if vm.isStitching {
+                                ProgressView().controlSize(.mini)
+                            } else {
+                                Label("Stitch (\(vm.stitchSelection.count))", systemImage: "film.stack.fill")
+                                    .font(.caption.weight(.semibold))
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.mini)
+                        .disabled(vm.stitchSelection.count < 2 || vm.isStitching)
+                    } else {
+                        Button {
+                            vm.isStitchMode = true
+                        } label: {
+                            Label("Stitch", systemImage: "plus.rectangle.on.rectangle")
+                                .font(.caption)
+                        }
+                        .buttonStyle(.bordered)
+                        .controlSize(.mini)
+                    }
+                }
                 Text(vm.librarySizeFormatted)
                     .font(.caption2.monospacedDigit())
                     .foregroundStyle(.tertiary)
@@ -62,8 +95,13 @@ struct HistoryFilmstripView: View {
                     HStack(spacing: 10) {
                         ForEach(vm.history) { item in
                             let isSelected = vm.selectedHistoryItem?.id == item.id
+                            let stitchOrder = vm.stitchOrderIndex(for: item)
                             Button {
-                                vm.selectHistoryItem(item)
+                                if vm.isStitchMode {
+                                    vm.toggleStitchSelection(item)
+                                } else {
+                                    vm.selectHistoryItem(item)
+                                }
                             } label: {
                                 ZStack(alignment: .bottomLeading) {
                                     ClipThumbnailView(thumbnailURL: vm.libraryStore.thumbnailURL(for: item))
@@ -89,9 +127,28 @@ struct HistoryFilmstripView: View {
                                     .padding(.horizontal, 7)
                                     .padding(.vertical, 5)
                                 }
+                                .overlay(alignment: .topTrailing) {
+                                    if let stitchOrder {
+                                        Text("\(stitchOrder)")
+                                            .font(.caption2.bold().monospacedDigit())
+                                            .foregroundStyle(.white)
+                                            .frame(width: 20, height: 20)
+                                            .background(Color.accentColor, in: Circle())
+                                            .padding(5)
+                                    } else if vm.isStitchMode {
+                                        Circle()
+                                            .strokeBorder(Color.white.opacity(0.8), lineWidth: 1.5)
+                                            .background(Circle().fill(Color.black.opacity(0.35)))
+                                            .frame(width: 20, height: 20)
+                                            .padding(5)
+                                    }
+                                }
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .strokeBorder(isSelected ? Color.accentColor : Color.white.opacity(0.15), lineWidth: isSelected ? 2.5 : 1)
+                                        .strokeBorder(
+                                            (stitchOrder != nil || isSelected) ? Color.accentColor : Color.white.opacity(0.15),
+                                            lineWidth: (stitchOrder != nil || isSelected) ? 2.5 : 1
+                                        )
                                 )
                             }
                             .buttonStyle(.plain)
@@ -100,6 +157,15 @@ struct HistoryFilmstripView: View {
                                     vm.selectHistoryItem(item)
                                 } label: {
                                     Label("Play Clip", systemImage: "play.fill")
+                                }
+
+                                Button {
+                                    vm.toggleStitchSelection(item)
+                                } label: {
+                                    Label(
+                                        stitchOrder == nil ? "Add to Stitch Sequence" : "Remove from Stitch",
+                                        systemImage: "plus.rectangle.on.rectangle"
+                                    )
                                 }
 
                                 Button {
@@ -182,7 +248,30 @@ struct LibraryGalleryView: View {
         }
         .navigationTitle("Library")
         .toolbar {
-            ToolbarItem(placement: .automatic) {
+            ToolbarItemGroup(placement: .automatic) {
+                if vm.history.count >= 2 {
+                    if vm.isStitchMode {
+                        Button("Cancel") {
+                            vm.cancelStitchMode()
+                        }
+                        Button {
+                            vm.stitchSelectedClips()
+                        } label: {
+                            if vm.isStitching {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Label("Stitch (\(vm.stitchSelection.count))", systemImage: "film.stack.fill")
+                            }
+                        }
+                        .disabled(vm.stitchSelection.count < 2 || vm.isStitching)
+                    } else {
+                        Button {
+                            vm.isStitchMode = true
+                        } label: {
+                            Label("Stitch", systemImage: "plus.rectangle.on.rectangle")
+                        }
+                    }
+                }
                 Text(vm.librarySizeFormatted)
                     .font(.caption.monospacedDigit())
                     .foregroundStyle(.secondary)
@@ -207,9 +296,14 @@ struct LibraryGalleryView: View {
     }
 
     private func libraryCard(for item: HistoryItem) -> some View {
-        Button {
-            vm.selectHistoryItem(item, autoPlay: true)
-            previewItem = item
+        let stitchOrder = vm.stitchOrderIndex(for: item)
+        return Button {
+            if vm.isStitchMode {
+                vm.toggleStitchSelection(item)
+            } else {
+                vm.selectHistoryItem(item, autoPlay: true)
+                previewItem = item
+            }
         } label: {
             VStack(alignment: .leading, spacing: 8) {
                 ZStack(alignment: .bottomLeading) {
@@ -235,6 +329,22 @@ struct LibraryGalleryView: View {
                     .foregroundStyle(.white)
                     .padding(8)
                 }
+                .overlay(alignment: .topTrailing) {
+                    if let stitchOrder {
+                        Text("\(stitchOrder)")
+                            .font(.caption.bold().monospacedDigit())
+                            .foregroundStyle(.white)
+                            .frame(width: 24, height: 24)
+                            .background(Color.accentColor, in: Circle())
+                            .padding(8)
+                    } else if vm.isStitchMode {
+                        Circle()
+                            .strokeBorder(Color.white.opacity(0.85), lineWidth: 1.5)
+                            .background(Circle().fill(Color.black.opacity(0.35)))
+                            .frame(width: 24, height: 24)
+                            .padding(8)
+                    }
+                }
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(item.shortPrompt)
@@ -252,9 +362,22 @@ struct LibraryGalleryView: View {
             }
             .padding(6)
             .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(stitchOrder != nil ? Color.accentColor : Color.clear, lineWidth: 2)
+            )
         }
         .buttonStyle(.plain)
         .contextMenu {
+            Button {
+                vm.toggleStitchSelection(item)
+            } label: {
+                Label(
+                    stitchOrder == nil ? "Add to Stitch Sequence" : "Remove from Stitch",
+                    systemImage: "plus.rectangle.on.rectangle"
+                )
+            }
+
             Button {
                 vm.useLastFrameAsInput(from: item)
                 onSwitchToStudio()

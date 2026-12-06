@@ -44,6 +44,11 @@ final class StudioViewModel {
     var showExportDialog = false
     var showResultSheetOnPhone = false
 
+    // Multi-clip stitching state
+    var isStitchMode = false
+    var stitchSelection: [UUID] = []
+    var isStitching = false
+
     // Haptic feedback counters (for SwiftUI .sensoryFeedback)
     var successTrigger = 0
     var errorTrigger = 0
@@ -403,12 +408,89 @@ final class StudioViewModel {
         Task {
             await libraryStore.clearAll()
             history = []
+            stitchSelection = []
+            isStitchMode = false
             selectedHistoryItem = nil
             generatedVideoURL = nil
             player?.pause()
             player = nil
             await refreshLibraryDiskUsage()
             showToast("Cleared all saved clips.")
+        }
+    }
+
+    // MARK: - Multi-Clip Stitching
+
+    func stitchOrderIndex(for item: HistoryItem) -> Int? {
+        guard let idx = stitchSelection.firstIndex(of: item.id) else { return nil }
+        return idx + 1
+    }
+
+    func toggleStitchSelection(_ item: HistoryItem) {
+        if !isStitchMode {
+            isStitchMode = true
+        }
+        if let idx = stitchSelection.firstIndex(of: item.id) {
+            stitchSelection.remove(at: idx)
+        } else {
+            stitchSelection.append(item.id)
+        }
+        selectionTrigger += 1
+    }
+
+    func cancelStitchMode() {
+        isStitchMode = false
+        stitchSelection = []
+        selectionTrigger += 1
+    }
+
+    func stitchSelectedClips() {
+        guard !isStitching else { return }
+        let selectedItems: [HistoryItem] = stitchSelection.compactMap { id in
+            history.first { $0.id == id }
+        }
+        guard selectedItems.count >= 2 else {
+            showToast("Select at least 2 clips in order to stitch.")
+            return
+        }
+
+        let urls = selectedItems.map { libraryStore.videoURL(for: $0) }
+        isStitching = true
+        errorMessage = nil
+        statusText = "Stitching \(selectedItems.count) clips into a single MP4…"
+        selectionTrigger += 1
+
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isStitching = false }
+
+            do {
+                let stitchedTempURL = try await VideoUtils.stitchVideos(urls: urls)
+                var stitchedConfig = self.config
+                let seedSummary = selectedItems.map { "#\($0.seed)" }.joined(separator: " → ")
+                stitchedConfig.prompt = "Stitched (\(selectedItems.count) clips: \(seedSummary)) • \(selectedItems.first?.prompt ?? self.config.prompt)"
+                stitchedConfig.durationSeconds = selectedItems.reduce(0) { $0 + $1.durationSeconds }
+
+                let saved = try await self.libraryStore.saveNewClip(
+                    temporaryVideoURL: stitchedTempURL,
+                    config: stitchedConfig,
+                    seedUsed: selectedItems.first?.seed ?? self.config.seed
+                )
+
+                self.history.insert(saved.item, at: 0)
+                self.selectedHistoryItem = saved.item
+                self.loadPlayer(with: saved.savedVideoURL, autoPlay: true)
+                self.isStitchMode = false
+                self.stitchSelection = []
+                self.statusText = String(format: "Stitched %d clips (%.1fs)", selectedItems.count, saved.item.durationSeconds)
+                self.showToast("Stitched \(selectedItems.count) clips into one MP4!")
+                self.successTrigger += 1
+                await self.refreshLibraryDiskUsage()
+            } catch {
+                self.errorMessage = error.localizedDescription
+                self.statusText = "Clip stitching failed."
+                self.errorTrigger += 1
+            }
         }
     }
 

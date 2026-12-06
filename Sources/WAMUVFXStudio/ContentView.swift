@@ -554,3 +554,16 @@ struct ContentView: View {
     }
     #endif
 }
+
+#if DEBUG && !SWIFT_PACKAGE
+#Preview("WAMU VFX Studio") {
+    ContentView(vm: StudioViewModel())
+}
+#endif
+
+#if os(iOS)
+#Preview("iPhone Compact", traits: .fixedLayout(width: 393, height: 852)) {
+    ContentView(vm: StudioViewModel())
+        .environment(\.horizontalSizeClass, .compact)
+}
+#endif
